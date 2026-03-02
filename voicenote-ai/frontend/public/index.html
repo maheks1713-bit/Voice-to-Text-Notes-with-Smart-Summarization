@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceNote AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .upload-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-label:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .upload-btn {
+            padding: 12px 40px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+        
+        .upload-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .search-section {
+            margin-bottom: 30px;
+        }
+        
+        .search-input {
+            width: 70%;
+            padding: 15px;
+            font-size: 1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-right: 10px;
+        }
+        
+        .search-btn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .note-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .note-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .note-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .note-date {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .note-summary {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .note-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tag {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+        
+        .action-items {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .action-item {
+            padding: 8px 0;
+            color: #059669;
+            font-size: 0.9em;
+        }
+        
+        .action-item:before {
+            content: "✓ ";
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ VoiceNote AI</h1>
+        <p class="subtitle">Upload audio, get smart transcriptions and summaries</p>
+        
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h2>Upload Audio File</h2>
+            <div class="file-input-wrapper">
+                <input type="file" id="audioFile" accept="audio/*" />
+                <label for="audioFile" class="file-label">Choose File</label>
+                <span id="fileName" style="margin-left: 15px; color: #666;"></span>
+            </div>
+            <button class="upload-btn" id="uploadBtn" disabled>Upload & Process</button>
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            
+            <div class="status" id="status"></div>
+        </div>
+        
+        <!-- Search Section -->
+        <div class="search-section">
+            <h2>Search Your Notes</h2>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by keywords..." />
+            <button class="search-btn" id="searchBtn">Search</button>
+        </div>
+        
+        <!-- Notes Display -->
+        <div class="notes-grid" id="notesGrid"></div>
+    </div>
+    
+    <script>
+        // REPLACE THESE WITH YOUR ACTUAL VALUES
+        const API_ENDPOINT = 'https://dkvpsd53w5.execute-api.us-east-1.amazonaws.com/dev';
+        const USER_ID = 'test-user';
+        
+        const fileInput = document.getElementById('audioFile');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileName = document.getElementById('fileName');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const status = document.getElementById('status');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const notesGrid = document.getElementById('notesGrid');
+        
+        let selectedFile = null;
+        
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                fileName.textContent = selectedFile.name;
+                uploadBtn.disabled = false;
+            }
+        });
+        
+        // Upload handler
+        uploadBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            try {
+                uploadBtn.disabled = true;
+                showStatus('Preparing upload...', 'info');
+                
+                // Step 1: Get presigned URL
+                const response = await fetch(`${API_ENDPOINT}/upload`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        userId: USER_ID,
+                        fileName: selectedFile.name,
+                        contentType: selectedFile.type
+                    })
+                });
+                
+                const data = await response.json();
+                const { uploadUrl, noteId } = data;
+                
+                // Step 2: Upload to S3
+                showStatus('Uploading file...', 'info');
+                progressBar.style.display = 'block';
+                
+                const xhr = new XMLHttpRequest();
+                
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        progressFill.style.width = percent + '%';
+                        progressFill.textContent = percent + '%';
+                    }
+                });
+                
+                xhr.addEventListener('load', () => {
+                    if (xhr.status === 200) {
+                        showStatus('Upload successful! Processing transcript... This may take 5-10 minutes.', 'success');
+                        progressBar.style.display = 'none';
+                        uploadBtn.disabled = false;
+                        selectedFile = null;
+                        fileName.textContent = '';
+                        fileInput.value = '';
+                        
+                        // Poll for completion
+                        pollNoteStatus(noteId);
+                    } else {
+                        showStatus('Upload failed: ' + xhr.statusText, 'error');
+                        uploadBtn.disabled = false;
+                    }
+                });
+                
+                xhr.addEventListener('error', () => {
+                    showStatus('Upload error occurred', 'error');
+                    uploadBtn.disabled = false;
+                });
+                
+                xhr.open('PUT', uploadUrl);
+                xhr.setRequestHeader('Content-Type', selectedFile.type);
+                xhr.send(selectedFile);
+                
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+                uploadBtn.disabled = false;
+            }
+        });
+        
+        // Poll note status
+        function pollNoteStatus(noteId, attempts = 0) {
+            if (attempts > 60) {  // Stop after 10 minutes
+                showStatus('Processing timeout. Please refresh and check your notes.', 'error');
+                return;
+            }
+            
+            setTimeout(async () => {
+                try {
+                    const response = await fetch(`${API_ENDPOINT}/search?userId=${USER_ID}`);
+                    const data = await response.json();
+                    const note = data.notes.find(n => n.noteId === noteId);
+                    
+                    if (note && note.status === 'COMPLETED') {
+                        showStatus('✅ Processing complete! Summary generated.', 'success');
+                        searchNotes();  // Refresh notes
+                    } else if (note && note.status === 'FAILED') {
+                        showStatus('Processing failed. Please try again.', 'error');
+                    } else {
+                        // Still processing
+                        pollNoteStatus(noteId, attempts + 1);
+                    }
+                } catch (error) {
+                    console.error('Poll error:', error);
+                    pollNoteStatus(noteId, attempts + 1);
+                }
+            }, 10000);  // Poll every 10 seconds
+        }
+        
+        // Search notes
+        searchBtn.addEventListener('click', searchNotes);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchNotes();
+        });
+        
+        async function searchNotes() {
+            try {
+                const keyword = searchInput.value;
+                const url = keyword 
+                    ? `${API_ENDPOINT}/search?userId=${USER_ID}&q=${encodeURIComponent(keyword)}`
+                    : `${API_ENDPOINT}/search?userId=${USER_ID}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                displayNotes(data.notes);
+            } catch (error) {
+                showStatus('Search error: ' + error.message, 'error');
+            }
+        }
+        
+        // Display notes
+        function displayNotes(notes) {
+            notesGrid.innerHTML = '';
+            
+            if (notes.length === 0) {
+                notesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999;">No notes found. Upload your first audio file!</p>';
+                return;
+            }
+            
+            notes.forEach(note => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                
+                const date = new Date(note.noteId);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                let html = `
+                    <div class="note-title">${note.fileName || 'Voice Note'}</div>
+                    <div class="note-date">${formattedDate}</div>
+                    <div class="note-summary">${note.summary || 'Processing...'}</div>
+                `;
+                
+                if (note.keyPhrases && note.keyPhrases.length > 0) {
+                    html += '<div class="note-tags">';
+                    note.keyPhrases.slice(0, 5).forEach(phrase => {
+                        html += `<span class="tag">${phrase}</span>`;
+                    });
+                    html += '</div>';
+                }
+                
+                if (note.actionItems && note.actionItems.length > 0) {
+                    html += '<div class="action-items"><strong>Action Items:</strong>';
+                    note.actionItems.forEach(item => {
+                        html += `<div class="action-item">${item}</div>`;
+                    });
+                    html += '</div>';
+                }
+                
+                card.innerHTML = html;
+                notesGrid.appendChild(card);
+            });
+        }
+        
+        // Show status message
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // Load notes on page load
+        searchNotes();
+    </script>
+</body>
+</html>
